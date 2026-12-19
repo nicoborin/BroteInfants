@@ -1526,7 +1526,7 @@ function faltan(){
 }
 
 /* ===== Brote Infants · interfaz ===== */
-var ACT=0, OPEN={}, LASTADD=null, PDOWN=false, PEND=false;
+var ACT=0, OPEN={}, LASTADD=null, PDOWN=false, PEND=false, DATEPEND=false;
 
 function show(i){
   ACT=i;
@@ -1606,7 +1606,8 @@ function boot(){
   var form=$("#form");
   form.addEventListener("click",function(ev){ var el=ev.target.closest("[data-act]"); if(el) accion(el); });
   form.addEventListener("input",function(ev){ var el=ev.target; if(el.hasAttribute&&el.hasAttribute("data-med")){ medEvento(el); if(el.tagName==="SELECT"||el.type==="checkbox") render(); else { $$(".medfila").forEach(function(f){ var m=F.meds.filter(function(x){return x.id===f.getAttribute("data-mid");})[0], k=f.querySelector(".kg"); if(m&&k) k.textContent=medTotalKg(m); }); refresh(); } return; } var p=el.getAttribute&&el.getAttribute("data-p"); if(!p || el.hasAttribute("data-act")) return; sp(p,el.value); refresh(); });
-  form.addEventListener("change",function(ev){ var el=ev.target; if(el.hasAttribute&&el.hasAttribute("data-med")) return; if(el.hasAttribute&&el.hasAttribute("data-r")){ if(PDOWN) PEND=true; else render(); } });
+  form.addEventListener("change",function(ev){ var el=ev.target; if(el.hasAttribute&&el.hasAttribute("data-med")) return; if(el.hasAttribute&&el.hasAttribute("data-r")){ if(el.type==="date"){ DATEPEND=true; return; } if(PDOWN) PEND=true; else render(); } });
+  form.addEventListener("focusout",function(ev){ if(DATEPEND && ev.target.type==="date"){ DATEPEND=false; if(PDOWN) PEND=true; else render(); } });
   document.addEventListener("pointerdown",function(){ PDOWN=true; },true);
   document.addEventListener("pointerup",function(){ setTimeout(function(){ PDOWN=false; if(PEND) render(); },40); },true);
   form.addEventListener("keydown",function(ev){ if(ev.key==="Enter" && ev.target.hasAttribute("data-add")){ ev.preventDefault(); var b=$('[data-act="add"][data-p="'+ev.target.getAttribute("data-add")+'"]'); if(b) accion(b); } });
@@ -1615,7 +1616,7 @@ function boot(){
   $("#btnTit").onclick=function(){ F.tit=!F.tit; refresh(); };
   $("#btnVer").onclick=function(){ F.ver=!F.ver; refresh(); };
   $("#btnCopiar").onclick=function(){ var b=$("#btnCopiar"); copiarDual(function(ok){ b.classList.toggle("hecho",ok); $("#copTxt").textContent=ok?"Copiado":"No se pudo copiar"; setTimeout(function(){ b.classList.remove("hecho"); $("#copTxt").textContent="Copiar"; },1800); }); };
-  $("#btnFin").onclick=function(){ if(confirm("¿Finalizar y borrar los datos de esta consulta?")){ $("#inicio").hidden=true; abrirSexo(); } };
+  $("#btnFin").onclick=function(){ if(confirm("¿Finalizar y borrar los datos de esta consulta?")){ F=nuevoF("F"); ACT=0; $("#elegirSexo").hidden=true; $("#inicio").hidden=false; render(); window.scrollTo(0,0); } };
   $("#btnFuentes").onclick=function(){ $("#panelFuentes").hidden=false; };
   $("#cerrarFuentes").onclick=function(){ $("#panelFuentes").hidden=true; };
   $("#panelFuentes").addEventListener("click",function(ev){ if(ev.target.id==="panelFuentes") ev.target.hidden=true; });
