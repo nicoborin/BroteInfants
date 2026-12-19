@@ -595,7 +595,7 @@ function validF(s){ return !!s && /^\d{4}-\d{2}-\d{2}$/.test(s) && +s.slice(0,4)
 function nuevoF(sexo){
   return {sexo:sexo, nombre:"", fn:"", fc:hoy(), acomp:"", motivo:"Control de salud.", ultima:"", interc:"",
     pn:"", eg:"", a1:"", a5:"", conc:"",
-    fo:{fecha:"",pat:false,txt:""}, oea:{fecha:"",pat:false,txt:""}, pesq:"", pesqTxt:"",
+    fo:{fecha:"",res:"",txt:""}, oea:{fecha:"",res:"",txt:""}, pesq:"", pesqTxt:"",
     sero:{neg:false,hiv:false,vdrl:false,tox:false,chagas:false,txt:""}, eco:{fecha:"",res:"",txt:""},
     perNormal:false, perDet:false, ap:[], af:[], apTxt:"", afTxt:"",
     vacEst:"", vacFalta:[], vacTxt:"", vsr:"",
@@ -926,8 +926,8 @@ function hConsulta(E){
       '<div class="chips"><button type="button" class="chip" data-act="det">Detallar uno por uno</button></div>');
   } else {
     var det="";
-    det+='<div class="f"><label>Fondo de ojo</label><div class="fila"><input type="date" data-p="fo.fecha" value="'+esc(F.fo.fecha)+'">'+H.tg("fo.pat","No pasa","rojo",1)+'</div></div>'+(F.fo.pat?H.ta("fo.txt",{ph:"Describir el hallazgo",cls:"sub"}):"");
-    det+='<div class="f"><label>Otoemisiones acústicas (OEA)</label><div class="fila"><input type="date" data-p="oea.fecha" value="'+esc(F.oea.fecha)+'">'+H.tg("oea.pat","Patológica","rojo",1)+'</div></div>'+(F.oea.pat?H.ta("oea.txt",{ph:"Describir el hallazgo",cls:"sub"}):"");
+    det+='<div class="f"><label>Fondo de ojo</label><div class="fila"><input type="date" data-p="fo.fecha" value="'+esc(F.fo.fecha)+'"></div>'+H.seg("fo.res",[["normal","Normal"],["ref","Normal referido"],["pat","No pasa"]],{r:1,mini:1,malo:["pat"]})+'</div>'+(F.fo.res==="pat"?H.ta("fo.txt",{ph:"Describir el hallazgo",cls:"sub"}):"");
+    det+='<div class="f"><label>Otoemisiones acústicas (OEA)</label><div class="fila"><input type="date" data-p="oea.fecha" value="'+esc(F.oea.fecha)+'"></div>'+H.seg("oea.res",[["normal","Normal"],["ref","Normal referido"],["pat","Patológica"]],{r:1,mini:1,malo:["pat"]})+'</div>'+(F.oea.res==="pat"?H.ta("oea.txt",{ph:"Describir el hallazgo",cls:"sub"}):"");
     det+=H.seg("pesq",[["normal","Normal"],["pat","Patológica"],["noretiro","No retiró"]],{lab:"Pesquisa neonatal",r:1,malo:["pat","noretiro"]})+(F.pesq==="pat"?H.ta("pesqTxt",{ph:"Qué alteración",cls:"sub"}):"");
     s+=H.blq("Fondo de ojo · OEA · pesquisa","ojo",det);
     var sero='<div class="chips" style="margin-top:0">'+H.tg("sero.neg","Todas negativas","",1)+'</div><div class="chips">'+SERO.map(function(x){ return H.tg("sero."+x.k,x.chip,"rojo",1); }).join("")+'</div>';
@@ -1145,9 +1145,9 @@ function sugerencias(){
   var P=perinatal();
   P.sug.forEach(function(x){ d(x.t,x.w); });
   SERO.forEach(function(x){ if(F.sero[x.k]){ d(x.dx, "Serología materna positiva: "+x.nom+"."); c("Interconsulta con infectología.","Serología materna "+x.nom+" positiva."); } });
-  if(F.fo.pat){ d("Alteración ocular a estudiar.","Fondo de ojo: no pasa."); c("Interconsulta con oftalmología.","Fondo de ojo patológico."); }
+  if(F.fo.res==="pat"){ d("Alteración ocular a estudiar.","Fondo de ojo: no pasa."); c("Interconsulta con oftalmología.","Fondo de ojo patológico."); }
   if(F.e.rr==="neg"){ d("Alteración ocular a estudiar.","Reflejo rojo alterado."); c("Interconsulta con oftalmología.","Reflejo rojo alterado."); }
-  if(F.oea.pat){ d("Sospecha de hipoacusia.","OEA patológica."); c("Audiometría / PEATC.","OEA patológica."); c("Interconsulta con ORL.","OEA patológica."); }
+  if(F.oea.res==="pat"){ d("Sospecha de hipoacusia.","OEA patológica."); c("Audiometría / PEATC.","OEA patológica."); c("Interconsulta con ORL.","OEA patológica."); }
   if(F.pesq==="pat"){ d("Pesquisa neonatal alterada: seguimiento según el resultado.","Pesquisa patológica."); }
   if(F.pesq==="noretiro"){ d("Pesquisa neonatal sin resultado retirado.","No retiró el resultado."); c("Gestionar el resultado de la pesquisa neonatal.","No retiró el resultado."); }
   if(F.eco.res==="pat" || F.e.orto==="pos" || tieneTxt("e.cad","Limitación de la abducción") || tieneTxt("e.cad","Asimetría de pliegues") || tieneTxt("e.cad","Galeazzi positivo")){ d("Displasia del desarrollo de cadera a descartar.", F.e.orto==="pos"?"Ortolani o Barlow positivo.":F.eco.res==="pat"?"Ecografía de caderas patológica.":"Signo positivo en el examen de caderas."); if(E && E.mRef<4) c("Ecografía de caderas.","Penna 2021: solicitar entre el mes y los 2 meses de vida."); else c("Radiografía de ambas caderas.","Penna 2021: desde los 4 meses, de frente con fémures paralelos."); c("Interconsulta con traumatología.","Cadera a descartar."); }
@@ -1365,8 +1365,8 @@ function construir(){
   if(grande && !F.perDet){
     if(F.perNormal) per.push("Estudios perinatológicos normales.");
   } else {
-    if(F.fo.fecha||F.fo.pat) per.push(punto("Fondo de ojo"+(F.fo.fecha?" ("+fechaAR(F.fo.fecha)+")":"")+": "+(F.fo.pat?"no pasa"+(cap(F.fo.txt)?". "+punto(F.fo.txt):""):"normal")));
-    if(F.oea.fecha||F.oea.pat) per.push(punto("OEA"+(F.oea.fecha?" ("+fechaAR(F.oea.fecha)+")":"")+": "+(F.oea.pat?"patológica"+(cap(F.oea.txt)?". "+punto(F.oea.txt):""):"normal")));
+    if(F.fo.res) per.push(punto("Fondo de ojo"+(F.fo.res==="normal"&&F.fo.fecha?" ("+fechaAR(F.fo.fecha)+")":"")+": "+(F.fo.res==="pat"?"no pasa"+(cap(F.fo.txt)?". "+punto(F.fo.txt):""):F.fo.res==="ref"?"normal referido":"normal")));
+    if(F.oea.res) per.push(punto("OEA"+(F.oea.res==="normal"&&F.oea.fecha?" ("+fechaAR(F.oea.fecha)+")":"")+": "+(F.oea.res==="pat"?"patológica"+(cap(F.oea.txt)?". "+punto(F.oea.txt):""):F.oea.res==="ref"?"normal referido":"normal")));
     if(F.pesq==="normal") per.push("Pesquisa neonatal normal.");
     if(F.pesq==="pat") per.push("Pesquisa neonatal patológica"+(cap(F.pesqTxt)?": "+cap(F.pesqTxt):"")+".");
     if(F.pesq==="noretiro") per.push("Pesquisa neonatal: no retiró el resultado.");
