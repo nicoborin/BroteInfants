@@ -1,5 +1,5 @@
 /* Brote Infants · service worker. Cada actualización: subir el número de CACHE. */
-const CACHE = "brote-infants-v0.3-7";
+const CACHE = "brote-infants-v0.4-1";
 const PREFIJO = "brote-infants-";   /* solo borra sus propias cachés: el dominio se comparte con otras apps */
 const SHELL = ["./","./index.html","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => {
