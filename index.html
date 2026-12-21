@@ -605,14 +605,15 @@ var CONDUCTAS_DEM = [
 ];
 var EX_SIS = [
  {k:"sg", l:"Estado general", c:["Buen estado general.","Reactivo.","Hidratado.","Febril.","Afebril.","Decaído.","Deshidratación leve."]},
- {k:"piel", l:"Piel", c:["Piel sin lesiones.","Exantema maculopapular.","Lesiones vesiculares.","Lesiones costrosas.","Eritema.","Petequias.","Llenado capilar menor a 2 segundos."]},
+ {k:"piel", l:"Piel", c:["Piel sin lesiones.","Exantema maculopapular.","Lesiones vesiculares.","Lesiones costrosas.","Eritema cutáneo.","Petequias.","Llenado capilar menor a 2 segundos."]},
  {k:"orl", l:"Oído, nariz y garganta", c:["Membranas timpánicas normales.","Membrana timpánica eritematosa y abombada.","Otorrea.","Rinorrea hialina.","Rinorrea mucopurulenta.","Orofaringe congestiva.","Amígdalas hipertróficas con exudado.","Conjuntivas hiperémicas."]},
  {k:"resp", l:"Respiratorio", c:["Buena entrada de aire bilateral, sin ruidos agregados.","Sin dificultad respiratoria.","Sibilancias espiratorias.","Rales crepitantes.","Espiración prolongada.","Tiraje intercostal.","Taquipnea."]},
  {k:"cv", l:"Cardiovascular", c:["Ruidos cardíacos normofonéticos, sin soplos.","Soplo sistólico funcional.","Pulsos periféricos presentes y simétricos.","Taquicardia."]},
- {k:"abd", l:"Abdomen", c:["Blando, depresible e indoloro.","Ruidos hidroaéreos presentes.","Sin visceromegalias.","Doloroso a la palpación.","Distendido.","Defensa abdominal."]},
+ {k:"abd", l:"Abdomen", c:["Abdomen blando, depresible e indoloro.","Ruidos hidroaéreos presentes.","Sin visceromegalias.","Abdomen doloroso a la palpación.","Abdomen distendido.","Defensa abdominal."]},
  {k:"neu", l:"Neurológico", c:["Sin signos meníngeos.","Activo y reactivo.","Tono y fuerza conservados.","Pupilas isocóricas y reactivas.","Marcha normal."]},
- {k:"osteo", l:"Osteoarticular", c:["Movilidad articular conservada.","Sin deformidades.","Dolor a la palpación.","Edema.","Limitación funcional."]}
+ {k:"osteo", l:"Osteoarticular", c:["Movilidad articular conservada.","Sin deformidades.","Dolor óseo o articular a la palpación.","Edema articular.","Limitación funcional."]}
 ];
+var EX_NORMAL=["Buen estado general.","Reactivo.","Hidratado.","Afebril.","Piel sin lesiones.","Llenado capilar menor a 2 segundos.","Membranas timpánicas normales.","Buena entrada de aire bilateral, sin ruidos agregados.","Sin dificultad respiratoria.","Ruidos cardíacos normofonéticos, sin soplos.","Pulsos periféricos presentes y simétricos.","Abdomen blando, depresible e indoloro.","Ruidos hidroaéreos presentes.","Sin visceromegalias.","Sin signos meníngeos.","Activo y reactivo.","Tono y fuerza conservados.","Pupilas isocóricas y reactivas.","Marcha normal.","Movilidad articular conservada.","Sin deformidades."];
 
 /* ===== Brote Infants · tensión arterial (1 a 9 años) =====
    Tablas de Flynn 2017 (AAP) por sexo, edad y talla, tal como figuran en el Consenso de Prevención Cardiovascular
@@ -1622,7 +1623,15 @@ function construir(){
   var ob=E?obsRN(E):null;
   if(ob){ ex.push("Progresión de peso: "+(ob.gd>=0?"+":"")+fmt(ob.gd,0)+" g/día"+(ob.desdeNac?" desde el nacimiento ("+(ob.pct>=0?"+":"")+fmt(ob.pct,1)+"% del peso de nacimiento)":" en "+ob.dd+" días desde el último peso")+(ob.bajo?", por debajo de lo esperable":"")+"."); }
   var ef=[];
-  if(DEM) EX_SIS.forEach(function(x){ if(cap(e[x.k])) ex.push(x.l+": "+cap(e[x.k])); });
+  if(DEM){
+    /* demanda: una sola línea, sin títulos por sistema; lo positivo primero, y si todo es normal, escueto */
+    var pos=[], nor=[], sgl=[], pool=EX_SIS.slice(1).map(function(x){ return e[x.k]; }).concat([e.gen]);
+    String(cap(e.sg)||"").split(/(?<=\.)\s+/).forEach(function(t){ t=t.trim(); if(t) sgl.push(t); });
+    pool.forEach(function(t){ String(cap(t)||"").split(/(?<=\.)\s+/).forEach(function(s){ s=s.trim(); if(!s) return; (EX_NORMAL.indexOf(s)>=0 || /^sin particularidades\.?$/i.test(s) || /\bnormales?\.?$/i.test(s) ? nor : pos).push(s); }); });
+    if(pos.length) ef.push(sgl.concat(pos,nor).join(" "));
+    else if(nor.length) ef.push(sgl.length? sgl.join(" ")+" Resto del examen físico sin particularidades." : "Examen físico sin particularidades.");
+    else if(sgl.length) ef.push(sgl.join(" "));
+  }
   if(cap(e.exf)) ef.push(cap(e.exf));
   if(e.fA) ef.push("Fontanela anterior "+e.fA.toLowerCase()); if(e.fP) ef.push("fontanela posterior "+e.fP.toLowerCase());
   if(e.rr==="pos") ef.push("Reflejo rojo positivo."); if(e.rr==="neg") ef.push("Reflejo rojo alterado.");
@@ -1632,7 +1641,7 @@ function construir(){
   if(cap(e.obs)) ef.push(cap(e.obs));
   if(ef.length) ex.push(ef.join(" ").replace(/\s+/g," "));
   var gn=[];
-  if(cap(e.gen)) gn.push(DEM?"Genitourinario: "+cap(e.gen):cap(e.gen));
+  if(cap(e.gen) && !DEM) gn.push(cap(e.gen));
   if(e.tan==="pre") gn.push("Prepúber (VP1 "+(M?"G1":"M1")+").");
   if(e.tan==="ini"){ var tt=[]; var gg=M?e.tG:e.tM; if(gg) tt.push((M?"G":"M")+gg); if(e.tVP) tt.push("VP"+e.tVP); if(M&&num(e.vt)!=null) tt.push("volumen testicular "+e.vt+" mL"); if(tt.length) gn.push("Tanner: "+tt.join(", ")+"."); }
   if(gn.length) ex.push(gn.join(" "));
