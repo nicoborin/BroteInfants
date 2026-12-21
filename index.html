@@ -586,6 +586,34 @@ function parseConviviente(txt){
   return o;
 }
 
+/* ===== SOLO DEMANDA: diagnósticos, conductas y examen por sistemas (criterio clínico, editable) ===== */
+var DX_DEM = [
+ {g:"Fiebre e infecciones virales", t:["Síndrome febril sin foco.","Síndrome febril prolongado.","Cuadro viral inespecífico.","Faringitis aguda viral.","Faringoamigdalitis estreptocócica.","Escarlatina.","Varicela.","Exantema viral.","Síndrome mano-pie-boca.","Mononucleosis infecciosa.","Parotiditis."]},
+ {g:"Respiratorio", t:["Infección respiratoria alta.","Rinofaringitis aguda.","Rinosinusitis aguda.","Laringitis aguda.","Bronquiolitis.","Síndrome bronquial obstructivo.","Crisis asmática.","Neumonía adquirida en la comunidad.","Tos persistente a estudiar.","Coqueluche a descartar.","Rinitis alérgica."]},
+ {g:"Oído, ojo y garganta", t:["Otitis media aguda.","Otitis media con efusión.","Otitis externa.","Conjuntivitis aguda.","Amigdalitis aguda.","Epistaxis."]},
+ {g:"Digestivo", t:["Gastroenteritis aguda.","Deshidratación leve.","Deshidratación moderada.","Vómitos a estudiar.","Dolor abdominal a estudiar.","Constipación funcional.","Reflujo gastroesofágico.","Cólicos del lactante.","Parasitosis intestinal.","Apendicitis a descartar."]},
+ {g:"Urinario y genital", t:["Infección urinaria a descartar.","Infección urinaria.","Balanitis.","Vulvovaginitis.","Fimosis.","Enuresis."]},
+ {g:"Piel", t:["Dermatitis atópica.","Dermatitis del pañal.","Impétigo.","Escabiosis.","Pediculosis.","Molusco contagioso.","Urticaria.","Celulitis.","Micosis cutánea.","Verrugas.","Picadura de insecto."]},
+ {g:"Traumatismos y osteoarticular", t:["Traumatismo de partes blandas.","Traumatismo de cráneo leve.","Esguince.","Sospecha de fractura.","Herida cortante.","Quemadura.","Pronación dolorosa.","Dolor osteoarticular a estudiar."]},
+ {g:"Otros", t:["Cefalea.","Reacción alérgica.","Convulsión febril.","Ingesta de cuerpo extraño.","Intoxicación a descartar.","Control de resultados.","Sin patología aguda."]}
+];
+var CONDUCTAS_DEM = [
+ {g:"Indicaciones generales", t:["Hidratación abundante.","Alimentación fraccionada y en menor cantidad.","Lavado nasal con solución fisiológica.","Reposo relativo.","Abrigo liviano.","Higiene de manos.","Aislamiento hasta 24 horas sin fiebre.","Curación de la herida.","Se explica la evolución esperada del cuadro."]},
+ {g:"Tratamiento", t:["Sales de rehidratación oral.","Tratamiento sintomático.","Antibiótico (ver medicación).","Broncodilatadores inhalados.","Corticoides orales.","Vacuna antitetánica.","Vacuna antigripal."]},
+ {g:"Pautas de alarma y seguimiento", t:["Pautas de alarma.","Consultar si reaparece la fiebre o dura más de 48 horas.","Consultar por dificultad respiratoria, decaimiento o rechazo de líquidos.","Reconsultar si no mejora.","Control en 24 horas.","Control en 48 horas.","Control en 72 horas.","Control en una semana."]},
+ {g:"Estudios y derivaciones", t:["Laboratorio.","Radiografía de tórax.","Radiografía.","Hisopado nasofaríngeo.","Test rápido de estreptococo.","Sedimento urinario y urocultivo.","Ecografía abdominal.","Interconsulta con ORL.","Interconsulta con traumatología.","Interconsulta con dermatología.","Derivación a la guardia para observación.","Internación."]}
+];
+var EX_SIS = [
+ {k:"sg", l:"Estado general", c:["Buen estado general.","Reactivo.","Hidratado.","Febril.","Afebril.","Decaído.","Deshidratación leve."]},
+ {k:"piel", l:"Piel", c:["Piel sin lesiones.","Exantema maculopapular.","Lesiones vesiculares.","Lesiones costrosas.","Eritema.","Petequias.","Llenado capilar menor a 2 segundos."]},
+ {k:"orl", l:"Oído, nariz y garganta", c:["Membranas timpánicas normales.","Membrana timpánica eritematosa y abombada.","Otorrea.","Rinorrea hialina.","Rinorrea mucopurulenta.","Orofaringe congestiva.","Amígdalas hipertróficas con exudado.","Conjuntivas hiperémicas."]},
+ {k:"resp", l:"Respiratorio", c:["Buena entrada de aire bilateral, sin ruidos agregados.","Sin dificultad respiratoria.","Sibilancias espiratorias.","Rales crepitantes.","Espiración prolongada.","Tiraje intercostal.","Taquipnea."]},
+ {k:"cv", l:"Cardiovascular", c:["Ruidos cardíacos normofonéticos, sin soplos.","Soplo sistólico funcional.","Pulsos periféricos presentes y simétricos.","Taquicardia."]},
+ {k:"abd", l:"Abdomen", c:["Blando, depresible e indoloro.","Ruidos hidroaéreos presentes.","Sin visceromegalias.","Doloroso a la palpación.","Distendido.","Defensa abdominal."]},
+ {k:"neu", l:"Neurológico", c:["Sin signos meníngeos.","Activo y reactivo.","Tono y fuerza conservados.","Pupilas isocóricas y reactivas.","Marcha normal."]},
+ {k:"osteo", l:"Osteoarticular", c:["Movilidad articular conservada.","Sin deformidades.","Dolor a la palpación.","Edema.","Limitación funcional."]}
+];
+
 /* ===== Brote Infants · tensión arterial (1 a 9 años) =====
    Tablas de Flynn 2017 (AAP) por sexo, edad y talla, tal como figuran en el Consenso de Prevención Cardiovascular
    (Rev Argent Cardiol 2019;87 supl 4, tablas 5 y 6). Por fila (edad 1 a 9): 7 tallas (cm), s P90 x7, d P90 x7, s P95 x7, d P95 x7. */
@@ -658,7 +686,7 @@ function nuevoF(sexo){
        catN:"",catU:"día",bristol:"",catTxt:"",diuN:"",diuTxt:"",espf:"",enur:"",cep:"",cepN:"",pasta:""},
     d:{mg:"",mf:"",so:"",le:"",txt:"",preoc:"",tray:"",scr:"",rn:"",len:"",soc:"",mot:"",cond:"",esc:"",otro:""},
     e:{peso:"",talla:"",pc:"",uPeso:"",uFecha:"",rr:"",orto:"",ta:"",tan:"",tM:"",tG:"",tVP:"",vt:"",
-       gen:"",fA:"",fP:"",dent:"",exf:"",obs:"",temp:"",sat:"",fcar:""},
+       gen:"",fA:"",fP:"",dent:"",exf:"",obs:"",sg:"",piel:"",orl:"",resp:"",cv:"",abd:"",neu:"",osteo:"",temp:"",sat:"",fcar:""},
     dx:["Niño sano."], dxTxt:"", cond:[], meds:[], cTxt:"", prox:"", ver:false, tit:false};
 }
 
@@ -1098,7 +1126,8 @@ function hExamen(E){
   if(E && E.dias<=60) s+=H.blq("Progresión de peso en el recién nacido","balanza", H.der("prog")+
      '<div class="g2">'+H.inp("e.uPeso",{lab:"Último peso registrado",type:"number",uni:"kg",step:"0.01",im:"decimal"})+H.inp("e.uFecha",{lab:"Fecha de ese peso",type:"date"})+'</div>');
   var ex="";
-  ex+=H.ta("e.exf",{rows:2,chips:CHIPS.exFisico,ph:"Examen físico"});
+  if(F.modo==="demanda") EX_SIS.forEach(function(x){ ex+=H.ta("e."+x.k,{lab:x.l,rows:1,chips:x.c}); });
+  else ex+=H.ta("e.exf",{rows:2,chips:CHIPS.exFisico,ph:"Examen físico"});
   if(E && E.mRef<18) ex+='<div class="g2">'+H.seg("e.fA",CHIPS.fontAnt.map(function(x){return x;}),{lab:"Fontanela anterior",mini:1})+(E.mRef<6?H.seg("e.fP",CHIPS.fontPost.map(function(x){return x;}),{lab:"Fontanela posterior",mini:1}):"")+'</div>';
   if(E && E.mRef<36 && F.modo!=="demanda") ex+=H.seg("e.rr",[["pos","Reflejo rojo positivo"],["neg","Reflejo rojo alterado"]],{lab:"Reflejo rojo (en cada control hasta los 3 años)",malo:["neg"]});
   if(E && E.mRef<=2 && F.modo!=="demanda"){
@@ -1124,6 +1153,7 @@ function hExamen(E){
     }
   }
   if(F.modo!=="demanda") s+=H.blq("Genitales"+(E&&E.y>=4?" y pubertad":""),"sol",g);
+  else s+=H.blq("Genitourinario","sol",H.ta("e.gen",{lab:"Genitourinario",chips:(M?CHIPS.urologico:CHIPS.genF),rows:1}));
   s+=H.blq("Otros hallazgos","clip",H.ta("e.obs",{rows:2,ph:"Otros hallazgos del examen"}));
   return H.hoja(3,s);
 }
@@ -1298,7 +1328,7 @@ function sugerencias(){
     if(tieneTxt("e.exf","Hipotonía.")) c("Interconsulta con neurología.","Hipotonía.");
     if(tieneTxt("e.exf","Soplo sistólico funcional.")) d("Soplo sistólico funcional.","Examen físico.");
   }
-  if(F.modo==="demanda"){ cond=cond.filter(function(x){ return /^(Interconsulta|Completar esquema|Hierro|Control de tensión)/.test(x.t); }); }
+  if(F.modo==="demanda"){ cond=cond.filter(function(x){ return /^(Interconsulta|Completar esquema|Hierro)/.test(x.t); }); }
   return {dx:dx, cond:cond};
 }
 function imcVal(){ var p=num(F.e.peso), t=num(F.e.talla); if(p==null||t==null||t<=0) return null; return p/Math.pow(t/100,2); }
@@ -1414,15 +1444,20 @@ var DER = {
     return s; },
   dxSug: function(){ var S=sugerencias(), s=""; var rest=S.dx.filter(function(x){ return F.dx.indexOf(x.t)<0; });
     if(rest.length) s+='<div class="sugerencia" style="margin-top:8px"><b>Sugeridos:</b> '+rest.map(function(x){ return '<button type="button" class="chip sug nuevo" data-act="addDx" data-v="'+esc(x.t)+'" title="'+esc(x.w)+'">'+esc(x.t)+'</button>'; }).join("")+'</div>';
-    var com=DX_CAT.filter(function(x){ return F.dx.indexOf(x)<0 && !S.dx.some(function(y){return y.t===x;}); });
+    var ocu=function(x){ return F.dx.indexOf(x)<0 && !S.dx.some(function(y){return y.t===x;}); };
+    if(F.modo==="demanda"){
+      s+='<div class="mini" style="margin-top:8px">Diagnósticos frecuentes en demanda</div>'+DX_DEM.map(function(g){ return '<details data-k="dd_'+g.g+'"'+(OPEN["dd_"+g.g]?' open':'')+' style="margin-top:4px"><summary class="mini" style="cursor:pointer">'+g.g+'</summary><div class="chips">'+g.t.filter(ocu).map(function(x){ return '<button type="button" class="chip" data-act="addDx" data-v="'+esc(x)+'">'+esc(x)+'</button>'; }).join("")+'</div></details>'; }).join("");
+    } else {
+    var com=DX_CAT.filter(ocu);
     s+='<details data-k="dxf"'+(OPEN.dxf?' open':'')+' style="margin-top:8px"><summary class="mini" style="cursor:pointer">Diagnósticos frecuentes</summary><div class="chips">'+com.map(function(x){ return '<button type="button" class="chip" data-act="addDx" data-v="'+esc(x)+'">'+esc(x)+'</button>'; }).join("")+'</div></details>';
+    }
     if(rest.length) s+='<div class="mini">'+rest.map(function(x){ return "<b>"+esc(x.t)+"</b> "+esc(x.w); }).join(" · ")+'</div>';
     return s; },
   condSug: function(){ var S=sugerencias(), s=""; var rest=S.cond.filter(function(x){ return F.cond.indexOf(x.t)<0; });
     if(rest.length) s+='<div class="sugerencia" style="margin-top:8px"><b>Sugeridas:</b> '+rest.map(function(x){ return '<button type="button" class="chip sug nuevo" data-act="addCond" data-v="'+esc(x.t)+'" title="'+esc(x.w)+'">'+esc(x.t)+'</button>'; }).join("")+'</div>';
-    CONDUCTAS.forEach(function(g){ s+='<details data-k="c_'+g.g+'"'+(OPEN["c_"+g.g]?' open':'')+' style="margin-top:6px"><summary class="mini" style="cursor:pointer">'+g.g+'</summary><div class="chips">'+g.t.filter(function(t){ return F.cond.indexOf(t)<0; }).map(function(t){ return '<button type="button" class="chip" data-act="addCond" data-v="'+esc(t)+'">'+esc(t)+'</button>'; }).join("")+'</div></details>'; });
+    (F.modo==="demanda"?CONDUCTAS_DEM:CONDUCTAS).forEach(function(g){ s+='<details data-k="c_'+g.g+'"'+(OPEN["c_"+g.g]?' open':'')+' style="margin-top:6px"><summary class="mini" style="cursor:pointer">'+g.g+'</summary><div class="chips">'+g.t.filter(function(t){ return F.cond.indexOf(t)<0; }).map(function(t){ return '<button type="button" class="chip" data-act="addCond" data-v="'+esc(t)+'">'+esc(t)+'</button>'; }).join("")+'</div></details>'; });
     return s; },
-  proxSug: function(){ var E=edad(); if(!E) return ""; var px=proxControlPorEdad(E.dias);
+  proxSug: function(){ var E=edad(); if(!E || F.modo==="demanda") return ""; var px=proxControlPorEdad(E.dias);
     var t="Control "+px.txt.split(" (")[0]+".";
     return '<div class="chips"><button type="button" class="chip sug nuevo'+(String(F.prox).indexOf(t)>=0?" on":"")+'" data-act="ct" data-p="prox" data-v="'+esc(t)+'">'+esc(t)+'</button></div><p class="mini">'+esc(px.txt)+'. MSAL 2019, cronograma de controles.</p>'; }
 };
@@ -1587,6 +1622,7 @@ function construir(){
   var ob=E?obsRN(E):null;
   if(ob){ ex.push("Progresión de peso: "+(ob.gd>=0?"+":"")+fmt(ob.gd,0)+" g/día"+(ob.desdeNac?" desde el nacimiento ("+(ob.pct>=0?"+":"")+fmt(ob.pct,1)+"% del peso de nacimiento)":" en "+ob.dd+" días desde el último peso")+(ob.bajo?", por debajo de lo esperable":"")+"."); }
   var ef=[];
+  if(DEM) EX_SIS.forEach(function(x){ if(cap(e[x.k])) ex.push(x.l+": "+cap(e[x.k])); });
   if(cap(e.exf)) ef.push(cap(e.exf));
   if(e.fA) ef.push("Fontanela anterior "+e.fA.toLowerCase()); if(e.fP) ef.push("fontanela posterior "+e.fP.toLowerCase());
   if(e.rr==="pos") ef.push("Reflejo rojo positivo."); if(e.rr==="neg") ef.push("Reflejo rojo alterado.");
@@ -1596,7 +1632,7 @@ function construir(){
   if(cap(e.obs)) ef.push(cap(e.obs));
   if(ef.length) ex.push(ef.join(" ").replace(/\s+/g," "));
   var gn=[];
-  if(cap(e.gen)) gn.push(cap(e.gen));
+  if(cap(e.gen)) gn.push(DEM?"Genitourinario: "+cap(e.gen):cap(e.gen));
   if(e.tan==="pre") gn.push("Prepúber (VP1 "+(M?"G1":"M1")+").");
   if(e.tan==="ini"){ var tt=[]; var gg=M?e.tG:e.tM; if(gg) tt.push((M?"G":"M")+gg); if(e.tVP) tt.push("VP"+e.tVP); if(M&&num(e.vt)!=null) tt.push("volumen testicular "+e.vt+" mL"); if(tt.length) gn.push("Tanner: "+tt.join(", ")+"."); }
   if(gn.length) ex.push(gn.join(" "));
