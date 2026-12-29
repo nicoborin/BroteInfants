@@ -129,7 +129,7 @@ input[type=number]{-moz-appearance:textfield}
 .info.aviso{background:#fffbeb;border-left-color:#f59e0b}
 .info.alerta{background:#fff1f2;border-left-color:#e11d48;color:#7f1d1d}
 .info.ok{background:#ecfdf5;border-left-color:#10b981}
-.info .fu{font-size:10.5px;color:#71717a;white-space:nowrap}
+.info .fu{font-size:10.5px;color:#71717a}
 .val{display:inline-block;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;background:#fef3c7;color:#92400e;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px}
 .badge{display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid;font-weight:600}
 .badge.ok{background:#d1fae5;color:#064e3b;border-color:#6ee7b7}
@@ -266,6 +266,12 @@ footer{max-width:1560px;margin:0 auto;padding:0 16px 28px;font-size:11px;color:v
 .sintfila input.sn,.sintfila2 input.sn{width:54px;display:inline-block;text-align:center}
 .chip.ext{border-style:dashed}
 
+/* v0.6: campos de lista de varios renglones y edición de ítems */
+.add textarea,.item textarea{flex:1;resize:none;overflow:hidden;min-height:0;line-height:1.35}
+.item .t{cursor:text;overflow-wrap:anywhere}
+.item .t:hover{text-decoration:underline dotted;text-underline-offset:3px}
+.item input,.item textarea{flex:1;width:100%;font-size:12.5px;padding:2px 6px;margin:-1px 0}
+
 </style>
 </head>
 <body>
@@ -339,7 +345,7 @@ footer{max-width:1560px;margin:0 auto;padding:0 16px 28px;font-size:11px;color:v
 
 <footer>
   Percentiles y z-scores: OMS 2006 (0 a 5 años) y OMS 2007 (5 a 6 años); peso y talla con las referencias argentinas de la SAP desde los 6 años (Lejarraga y col., Arch Argent Pediatr 2009); IMC con la referencia OMS. Con edad gestacional menor de 37 semanas se usa la edad corregida hasta los 2 años. Calendario: MSAL, Calendario Nacional de Vacunación 2026. Pautas madurativas: Manual para Residentes Penna 2021, cap. 43. Peso al nacer según edad gestacional: Fenton 2025. Tensión arterial: Flynn 2017 (AAP). Archivo autónomo: funciona sin internet y los datos que cargás no salen de esta computadora.<br>
-  <span style="display:block;margin-top:6px">Brote Infants © 2026 Nicolás Borin. Desarrollada por el autor con asistencia de inteligencia artificial (Claude, Anthropic). Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Versión 0.5, edición personal. Es un apoyo al registro clínico y no reemplaza el juicio del profesional.</span>
+  <span style="display:block;margin-top:6px">Brote Infants © 2026 Nicolás Borin. Desarrollada por el autor con asistencia de inteligencia artificial (Claude, Anthropic). Licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Versión 0.6, edición personal. Es un apoyo al registro clínico y no reemplaza el juicio del profesional.</span>
 </footer>
 
 <div id="panelFuentes" hidden>
@@ -377,7 +383,7 @@ footer{max-width:1560px;margin:0 auto;padding:0 16px 28px;font-size:11px;color:v
 /* ===== Brote Infants · datos y constantes =====
    Cada dato lleva su fuente. val:true marca lo que viene del conocimiento general y NO está verificado
    contra una guía cargada: se muestra "a validar" en la herramienta. */
-var VERSION = "0.5";
+var VERSION = "0.6";
 
 var IC = {
   bebe:'<circle cx="12" cy="13.2" r="7.6"/><path d="M12 5.6c-.3-1.5.6-2.8 2.2-2.9"/><path d="M9.2 12.4h.01M14.8 12.4h.01"/><path d="M9.6 15.9c.7.8 1.4 1.2 2.4 1.2s1.7-.4 2.4-1.2"/><path d="M4.5 13.5c-1.2-.1-1.8.8-1.5 1.9M19.5 13.5c1.2-.1 1.8.8 1.5 1.9"/>',
@@ -555,7 +561,7 @@ var DX_CAT = [
 ];
 var CONDUCTAS = [
   {g:"Consejería", t:["Lactancia materna exclusiva hasta los 6 meses.","Alimentación complementaria desde los 6 meses.","Sueño seguro.","Pautas de alarma.","Estimulación y juego.","Limitar pantallas según la edad.","Higiene bucal y cepillado con pasta fluorada.","Control de esfínteres: se acompaña.","Se refuerza alimentación saludable."]},
-  {g:"Suplementos y vacunas", t:["Vitamina D 400 UI por día.","Hierro profiláctico.","Completar esquema de vacunación.","Indicar vacuna antigripal."]},
+  {g:"Suplementos y vacunas", t:["Vitamina ADC por día durante el primer año.","Hierro profiláctico.","Completar esquema de vacunación.","Indicar vacuna antigripal."]},
   {g:"Estudios y derivaciones", t:["Interconsulta con oftalmología.","Audiometría / PEATC.","Interconsulta con ORL.","Interconsulta con infectología.","Evaluación del desarrollo / estimulación temprana.","PRUNAPE.","Interconsulta con nutrición.","Interconsulta con cirugía infantil.","Ecografía de caderas.","Interconsulta con traumatología.","Radiografía de caderas.","Control de tensión arterial.","Primera consulta odontológica.","Interconsulta con endocrinología."]}
 ];
 
@@ -600,7 +606,7 @@ var BRISTOL = ["Bolitas duras","Salchicha grumosa","Salchicha con grietas","Salc
 var DENT = [[6.5,"incisivo central inferior"],[7,"incisivo lateral inferior"],[7.5,"incisivo central superior"],[8,"incisivo lateral superior"],[14,"primer molar"],[18,"canino"],[25,"segundo molar"]];
 
 /* pendientes (mismo criterio que Brote) */
-var CHIPS_PEND=["Trajo laboratorio, dentro de parámetros normales.","Valoración cardiológica normal.","Valoración oftalmológica normal."];
+var CHIPS_PEND=["Trajo laboratorio, dentro de parámetros normales."]; /* desde los 6 meses; las valoraciones cardiológica y oftalmológica se sacaron (no corresponden a esta edad) */
 var CHIPS_PEND2=["Antropometría.","Traer carnet de vacunas.","Traer laboratorio.","PRUNAPE.","Agudeza visual.","Examen genital."];
 
 /* convivientes (criterio de Brote) */
@@ -1002,10 +1008,10 @@ function sintTexto(){
   var lead = grupos.length ? "Cuadro de "+grupos[0].d+" de evolución caracterizado por " : "Cuadro caracterizado por ";
   return lead+lista+".";
 }
-function pendEdad(){
+function pendEdad(sinPrunape){
   var E=edad(); if(!E) return [];
   var m=E.mRef!=null?E.mRef:E.m;
-  return PEND_EDAD.filter(function(p){ return m>=p.a && m<p.b; });
+  return PEND_EDAD.filter(function(p){ return m>=p.a && m<p.b && !(sinPrunape && /prunape/i.test(p.t)); });
 }
 
 /* ===== Brote Infants · medicación (regla portada de Brote) =====
@@ -1188,9 +1194,9 @@ H.info = function(t,c,f){ return '<div class="info'+(c?" "+c:"")+'">'+t+(f?' <sp
 H.val = '<span class="val" title="Dato del conocimiento general: validar contra una guía">a validar</span>';
 H.hoja = function(i,inner){ var h=HOJAS[i]; return '<section class="hoja" id="'+h.id+'" style="--hc:'+h.c+'"><div class="hojaTit">'+ico(h.ic,17)+h.t+'</div><div class="cuerpo">'+inner+'</div></section>'; };
 H.lista = function(p,sug,ph,edadSug){ var arr=gp(p)||[];
-  var s='<div class="lista">'+arr.map(function(x,i){ return '<div class="item"><span class="t">'+esc(x)+'</span><button type="button" data-act="rm" data-p="'+p+'" data-i="'+i+'" title="Quitar">✕</button></div>'; }).join("")+'</div>';
+  var s='<div class="lista">'+arr.map(function(x,i){ return '<div class="item"><span class="t" data-act="edit" data-p="'+p+'" data-i="'+i+'" tabindex="0" title="Tocar para editar">'+esc(x)+'</span><button type="button" data-act="rm" data-p="'+p+'" data-i="'+i+'" title="Quitar">✕</button></div>'; }).join("")+'</div>';
   s+='<div class="add"><input type="text" placeholder="'+esc(ph||"Agregar…")+'" data-add="'+p+'"><button type="button" data-act="add" data-p="'+p+'">+</button></div>';
-  if(edadSug && edadSug.length){ s+='<div class="fu" style="margin-top:6px">Sugeridos para esta edad (pasá el cursor para ver la fuente)</div><div class="chips">'+edadSug.map(function(c){ return H.ls(p,c.t,c.x?"ext":"").replace('<button ','<button title="'+esc((c.x?"Extrapolación — ":"")+c.f)+'" '); }).join("")+'</div>'; }
+  if(edadSug && edadSug.length){ s+='<div class="mini" style="margin-top:6px">Sugeridos para esta edad (pasá el cursor para ver la fuente)</div><div class="chips">'+edadSug.map(function(c){ return H.ls(p,c.t,c.x?"ext":"").replace('<button ','<button title="'+esc((c.x?"Extrapolación — ":"")+c.f)+'" '); }).join("")+'</div>'; }
   if(sug && sug.length){ s+='<div class="chips">'+sug.map(function(c){ return H.ls(p,c); }).join("")+'</div>'; }
   return s; };
 
@@ -1223,10 +1229,9 @@ function hConsulta(E){
     (DEM?H.sintBlock()+H.ta("eda",{lab:"Enfermedad actual",rows:3,ph:"Inicio, evolución, tratamiento recibido… (se agrega después de los síntomas)"}):"")+
     H.ta("ultima",{lab:"Última consulta",chips:CHIPS.ultimaConsulta})+
     (DEM?"":H.ta("interc",{lab:"Intercurrencias",chips:CHIPS.intercurrencias})));
-  s+=H.blq("Pendientes","lupa", H.lista("pend",CHIPS_PEND,"Agregar pendiente…"));
+  s+=H.blq("Pendientes","lupa", H.lista("pend",(E&&E.mRef>=6?CHIPS_PEND:[]),"Agregar pendiente…",pendEdad(true)));
   if(DEM){
     s+=H.blq("Antecedentes personales","clip", H.lista("ap",CHIPS_LISTA.ap.concat(AP_SUG.slice(0,6)),"Agregar antecedente…"));
-    s+=H.convBlock();
     s+=H.blq("Vacunas","jeringa", hVac(E));
     return H.hoja(0,s);
   }
@@ -1268,6 +1273,7 @@ function hConsulta(E){
 /* ---------------- Vida diaria ---------------- */
 function hVida(E){
   var s="", m=E?E.mRef:null, chico=E && E.mRef<6;
+  s+=H.convBlock();
   s+=H.blq("Alimentación","biberon", hAlim(E));
   s+=H.blq("Sueño","luna",
     '<div class="g2">'+H.inp("v.sueH",{lab:"Horas totales por día",type:"number",step:"0.5",min:"0",max:"24",uni:"h",im:"decimal"})+H.inp("v.desp",{lab:"Despertares por noche",type:"number",step:"1",min:"0",max:"20",im:"numeric"})+'</div>'+H.der("sueRef")+
@@ -1290,12 +1296,12 @@ function hVida(E){
   if(E && E.mRef>=6) s+=H.blq("Lavado de dientes","esteto",
     H.seg("v.cep",[["solo","Se los lava solo"],["ayuda","Con ayuda de un adulto"],["no","No se los lava"]],{lab:"Lavado de dientes",malo:["no"]})+
     '<div class="g2">'+H.inp("v.cepN",{lab:"Veces por día",type:"number",step:"1",min:"0",max:"10",im:"numeric"})+
-    H.seg("v.pasta",[["si","Pasta con flúor"],["no","Pasta sin flúor"]],{lab:"Pasta dental",malo:["no"]})+'</div>');
-  s+=H.convBlock();
+    H.seg("v.pasta",[["si","Pasta con flúor"],["no","Pasta sin flúor"]],{lab:"Pasta dental",malo:["no"]})+'</div>'+H.der("fluorAviso"));
   return H.hoja(1,s);
 }
 
 /* ---------------- Desarrollo ---------------- */
+function pautaTxt(p){ if(!/^\d+ meses?$/.test(p.t)) return p.t; var sig=null; PAUTAS.forEach(function(x){ if(x.m>p.m && (sig===null||x.m<sig)) sig=x.m; }); if(sig!==null && sig-p.m>1) return p.m+" a "+(sig-1)+" meses"; return p.t; }
 function pautaVigente(mRef){ var p=null; PAUTAS.forEach(function(x){ if(mRef>=x.m) p=x; }); return p; }
 function hDesarrollo(E){
   var s="", m=E?E.mRef:null;
@@ -1306,7 +1312,7 @@ function hDesarrollo(E){
     var dom='<div class="dev">'+DOM.map(function(d){ var v=F.d[d[0]];
       return '<div class="devDom'+(v==="no"?" no":"")+'"><span class="dn">'+d[1]+'</span><span class="dt">'+p[d[0]]+'</span>'+
        '<div class="seg mini">'+[["si","Cumple"],["no","No cumple"]].map(function(o){ return '<button type="button" class="'+(v===o[0]?"on"+(o[0]==="no"?" no":""):"")+'" data-act="seg" data-p="d.'+d[0]+'" data-v="'+o[0]+'">'+o[1]+'</button>'; }).join("")+'</div></div>'; }).join("")+'</div>';
-    s+=H.blq("Pautas madurativas: "+p.t,"bloques", dom+
+    s+=H.blq("Pautas madurativas: "+pautaTxt(p),"bloques", dom+
        '<p class="mini">Pautas esperables a esa edad (Manual para Residentes Penna 2021, cap. 43). No reemplazan el PRUNAPE, que se recomienda a los 18 meses y a los 3 años (SAP). Si no las cumple, pasar a evaluación formal.</p>'+
        (m<6?'<p class="mini">'+ARCAICOS+'</p>':'')+H.ta("d.txt",{lab:"Observaciones del desarrollo",rows:2}));
   }
@@ -1363,8 +1369,8 @@ function hExamen(E){
   /* genital */
   var g="";
   if(M){
-    g+=H.ta("e.gen",{lab:"Examen genital",chips:CHIPS.urologico,rows:1});
-  } else g+=H.ta("e.gen",{lab:"Examen genital",chips:CHIPS.genF,rows:1});
+    g+=H.ta("e.gen",{lab:"Genitales",chips:CHIPS.urologico,rows:1});
+  } else g+=H.ta("e.gen",{lab:"Genitales",chips:CHIPS.genF,rows:1});
   if(E && E.y>=4){
     var lab=M?"G":"M", k=M?"tG":"tM";
     g+='<div class="f"><label>Desarrollo puberal</label><div class="chips" style="margin-top:0">'+
@@ -1376,7 +1382,7 @@ function hExamen(E){
     }
   }
   if(F.modo!=="demanda") s+=H.blq("Genitales"+(E&&E.y>=4?" y pubertad":""),"sol",g);
-  else s+=H.blq("Genitourinario","sol",H.ta("e.gen",{lab:"Genitourinario",chips:(M?CHIPS.urologico:CHIPS.genF),rows:1}));
+  else s+=H.blq("Genitales","sol",H.ta("e.gen",{lab:"Genitales",chips:(M?CHIPS.urologico:CHIPS.genF),rows:1}));
   s+=H.blq("Otros hallazgos","clip",H.ta("e.obs",{rows:2,ph:"Otros hallazgos del examen"}));
   return H.hoja(3,s);
 }
@@ -1405,7 +1411,7 @@ H.exPanel = function(){
 
 H.convBlock = function(){
   var cv=F.conv.map(function(c,i){ return '<span class="chip on">'+esc(convDet(c))+' <b data-act="convDel" data-i="'+i+'" style="cursor:pointer">×</b></span>'; }).join("");
-  var chs=CHIPS_CONV.filter(function(v){ return !CONV_UNICO[v] || !F.conv.some(function(c){ return c.rel===v; }); }).map(function(v){ return '<button type="button" class="chip" data-act="convAdd" data-v="'+esc(v)+'">+ '+esc(v)+'</button>'; }).join("");
+  var chs=CHIPS_CONV.filter(function(v){ return !CONV_UNICO[v] || !F.conv.some(function(c){ return c.rel===v; }); }).map(function(v){ return '<button type="button" class="chip" data-act="convAdd" data-v="'+esc(v)+'">'+esc(v)+'</button>'; }).join("");
   return H.blq("Convivientes","bebe",
     '<div class="chips" style="margin-top:0">'+(cv||'<span class="mini">Nadie cargado.</span>')+'</div>'+
     '<div class="add"><input type="text" data-conv="1" placeholder="Ej. madre, 34, docente (rol, edad, ocupación)"><button type="button" data-act="convNuevo">+</button></div>'+
@@ -1447,7 +1453,7 @@ function hAlim(E){
     if(String(F.v.noRec).trim()) s+=H.info("Anotó alimentos no recomendados para la edad: aparece como consejería sugerida.","aviso");
   }
   if(m<24){
-    s+=H.ta("v.vitD",{lab:"Vitamina D",chips:CHIPS.suplVitD})+H.ta("v.fe",{lab:"Hierro",chips:CHIPS.suplFe});
+    s+=H.ta("v.vitD",{lab:"Vitamina D",chips:CHIPS.suplVitD})+H.ta("v.fe",{lab:"Hierro",chips:CHIPS.suplFe})+H.der("suplAviso");
   }
   return s;
 }
@@ -1533,7 +1539,7 @@ function sugerencias(){
     if(obs && obs.bajo) d("Mal progreso de peso.","Ganancia de "+fmt(obs.gd,0)+" g/día (mínimo esperado "+obs.min+" g/día, SAP).");
     var h=hierroGrupo(num(F.pn), num(F.eg)==null?true:num(F.eg)>=37);
     if(h && E.mRef>=h.ini && E.mRef<=h.fin) c("Hierro profiláctico "+h.d+".","SAP 2017, tabla 12: "+h.g+", desde los "+h.ini+" meses hasta los "+h.fin+"."+(h.nota?" "+h.nota:""));
-    if(E.mRef<12) c("Vitamina D 400 UI por día.","Profilaxis en el primer año (SAP 2018).");
+    if(E.mRef<12) c("Vitamina ADC por día durante el primer año.","Profilaxis con vitamina D en el primer año (SAP 2018); la dosis está en el aviso de Vida diaria.");
     if(E.mRef<6) c("Lactancia materna exclusiva hasta los 6 meses.","");
     if(E.mRef>=6 && E.mRef<24) c("Alimentación complementaria oportuna.","");
     if(E.mRef>=48) c("Consulta odontológica anual con flúor tópico.","Desde los 4 años (Manual Breve SAP 2010).");
@@ -1661,6 +1667,18 @@ function vitAlertas(){
   return A;
 }
 var DER = {
+  suplAviso: function(){ var E=edad(), s=""; if(!E) return "";
+    var m=E.mRef, prem=num(F.eg)!=null && num(F.eg)<37;
+    if(m<12){
+      if(prem) s+=H.info("<b>Vitamina ADC (prematuro):</b> 0,3 ml (6 gotas) por día desde la segunda semana de vida; al final de la segunda semana sube a 0,6 ml (12 gotas) por día, durante el primer año.","","SAP 2018: prematuros 800-1000 UI/día de vitamina D (ESPGHAN). Dosis en ml y gotas según el prospecto del compuesto ADC de uso habitual; la equivalencia en gotas vale solo para ese compuesto. No usar con hipervitaminosis A o D, hipercalcemia ni osteodistrofia renal con hiperfosfatemia. Una dosis mayor por latitud o por indicación médica es criterio del médico.");
+      else s+=H.info("<b>Vitamina ADC:</b> 0,3 ml (6 gotas) por día, desde los primeros días de vida hasta el año.","","SAP 2018: 400 UI/día de vitamina D en el primer año. Dosis en ml y gotas según el prospecto del compuesto ADC de uso habitual; la equivalencia en gotas vale solo para ese compuesto. No usar con hipervitaminosis A o D, hipercalcemia ni osteodistrofia renal con hiperfosfatemia. Una dosis mayor por latitud o por indicación médica es criterio del médico.");
+    }
+    if(m>=6 && m<13) s+=H.info("<b>Hierro:</b> hemograma y ferritina "+(prem?"entre los 6 y los 9 meses (prematuro).":"entre los 9 y los 12 meses."),"","SAP 2017, deficiencia de hierro y anemia ferropénica: término 9 a 12 meses, prematuros 6 a 9 meses.");
+    return s; },
+  fluorAviso: function(){ var E=edad(), s=""; if(!E || E.mRef<6) return "";
+    var m=E.mRef, q=m<36?"una mancha del tamaño de un grano de arroz":"una cantidad del tamaño de una arveja";
+    s+=H.info("<b>Pasta con flúor:</b> sí, desde que aparecen los dientes, en "+q+(m<72?"; la coloca y supervisa un adulto. Sin enjuagues con flúor en menores de 6 años.":"."),"","AAP 2014 (cantidad según la edad). La concentración en ppm no se fija: no hay una guía vigente de la SAP (criterio del médico).");
+    return s; },
   vit: function(){ var A=vitAlertas(); if(!A.length) return ""; return A.map(function(a){ return '<div class="info alerta'+(a.s?" super":"")+'">'+(a.s?'<b>'+ico("alerta",15)+' '+esc(a.t)+'</b>':esc(a.t))+(a.f?' <span class="fu">'+esc(a.f)+'</span>':'')+'</div>'; }).join("")+'<div class="mini" style="margin:2px 0 6px">Avisos pasivos: no bloquean nada y no entran en la evolución.</div>'; },
   conc: function(){ var P=perinatal(), s="";
     if(P.catPN) s+='<span class="badge '+(P.pn<2500||P.pn>4000?"aviso":"ok")+'">'+P.catPN+'</span> ';
@@ -1772,6 +1790,7 @@ function fusionar(t){
   }
   return fr.join(" ");
 }
+function rotuloGen(t){ if(/^genitales\b/i.test(t)) return t; return "Genitales: "+(/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t); }
 function punto(s){ s=cap(s); if(!s) return ""; return /[.!?:]$/.test(s)?s:s+"."; }
 function dato(t){ return punto(t); }
 
@@ -1886,7 +1905,7 @@ function construir(){
       var part=DOM.filter(function(x){ return d[x[0]]; }).map(function(x){ return x[1].toLowerCase()+": "+(d[x[0]]==="si"?"cumple":"no cumple"); });
       if(part.length){
         var todos=DOM.every(function(x){ return d[x[0]]==="si"; });
-        ds.push(todos?"Cumple las pautas madurativas ("+pa.t+") en las cuatro áreas.":"Pautas madurativas ("+pa.t+"): "+part.join("; ")+".");
+        ds.push(todos?"Cumple las pautas madurativas ("+pautaTxt(pa)+") en las cuatro áreas.":"Pautas madurativas ("+pautaTxt(pa)+"): "+part.join("; ")+".");
       }
     }
     ["rn","len","soc","mot","cond"].forEach(function(k){ if(cap(d[k])) ds.push(cap(d[k])); });
@@ -1947,7 +1966,7 @@ function construir(){
   if(cap(e.obs)) ef.push(cap(e.obs));
   if(ef.length) ex.push(ef.join(" ").replace(/\s+/g," "));
   var gn=[];
-  if(cap(e.gen) && !DEM) gn.push(cap(e.gen));
+  if(cap(e.gen) && !DEM) gn.push(rotuloGen(cap(e.gen)));
   if(e.tan==="pre") gn.push("Prepúber (VP1 "+(M?"G1":"M1")+").");
   if(e.tan==="ini"){ var tt=[]; var gg=M?e.tG:e.tM; if(gg) tt.push((M?"G":"M")+gg); if(e.tVP) tt.push("VP"+e.tVP); if(M&&num(e.vt)!=null) tt.push("volumen testicular "+e.vt+" mL"); if(tt.length) gn.push("Tanner: "+tt.join(", ")+"."); }
   if(gn.length) ex.push(gn.join(" "));
@@ -1959,7 +1978,7 @@ function construir(){
   add(T,"Próximo control",cap(F.prox));
   var p2=(F.pend2||[]).map(punto).filter(Boolean);
   if(p2.length===1) add(T,"Pendientes para la próxima consulta",p2[0]); else add(T,"Pendientes para la próxima consulta","",p2);
-  if(DEM) L=L.filter(function(l){ return (l.tit!=="Vida diaria" || l.lab==="Convivientes") && l.tit!=="Desarrollo" && ["Antecedentes perinatales","Antecedentes familiares","Intercurrencias"].indexOf(l.lab)<0; });
+  if(DEM) L=L.filter(function(l){ return l.tit!=="Vida diaria" && l.tit!=="Desarrollo" && ["Antecedentes perinatales","Antecedentes familiares","Intercurrencias"].indexOf(l.lab)<0; });
   return {head:head, L:L};
 }
 function notaTexto(){
@@ -2073,7 +2092,7 @@ function importarNota(txt){
 }
 
 /* ===== Brote Infants · interfaz ===== */
-var ACT=0, OPEN={}, LASTADD=null, PDOWN=false, PEND=false, DATEPEND=false;
+var SWAP=false, ACT=0, OPEN={}, LASTADD=null, PDOWN=false, PEND=false, DATEPEND=false;
 
 var MODO_PEND="control", IMP_PEND=false;
 function show(i){
@@ -2109,6 +2128,46 @@ function borradorOfrecer(){
   if(!b){ el.hidden=true; $("#btnBorrDel").hidden=true; return; }
   var min=Math.max(1,Math.round((Date.now()-b.t)/60000));
   el.textContent="Retomar el borrador ("+(b.F.modo==="demanda"?"demanda":"control")+", hace "+(min<60?min+" min":Math.round(min/60)+" h")+")"; el.hidden=false; $("#btnBorrDel").hidden=false;
+}
+
+/* ---- Campos de lista de varios renglones (v0.6) ----
+   Un <input> mientras el texto entra; si no entra pasa a <textarea> de alto automático (rows=1),
+   con el texto entero a la vista. Enter guarda (no hace salto de línea). Al guardar vuelve a un renglón.
+   Todo por delegación de eventos: así sobrevive al cambio de elemento. */
+var SEL_CAMPO='[data-add],[data-conv],[data-ed]';
+function crecer(el){ el.style.height="auto"; el.style.height=el.scrollHeight+"px"; }
+function aTextarea(inp){
+  var ta=document.createElement("textarea"), k, s=inp.selectionStart, e=inp.selectionEnd;
+  for(k=0;k<inp.attributes.length;k++){ var at=inp.attributes[k]; if(at.name!=="type" && at.name!=="value" && at.name!=="style") ta.setAttribute(at.name,at.value); }
+  ta.rows=1; ta.value=inp.value;
+  SWAP=true; inp.replaceWith(ta); ta.focus(); try{ ta.setSelectionRange(s,e); }catch(x){} SWAP=false;
+  crecer(ta); return ta;
+}
+function campoEnLista(ev){ var el=ev.target; return el && el.matches && el.matches(SEL_CAMPO) ? el : null; }
+function listaSync(lista,p){
+  var arr=gp(p)||[];
+  Array.prototype.forEach.call(lista.querySelectorAll(".item"),function(it,i){ Array.prototype.forEach.call(it.querySelectorAll("[data-i]"),function(x){ x.setAttribute("data-i",i); }); });
+  $$('.chip[data-act="ls"][data-p="'+p+'"]').forEach(function(c){ c.classList.toggle("on",arr.indexOf(c.getAttribute("data-v"))>=0); });
+}
+function editarItem(sp_){
+  var it=sp_.closest(".item"), p=sp_.getAttribute("data-p"), i=+sp_.getAttribute("data-i"), arr=gp(p);
+  if(!it || !arr || arr[i]==null) return;
+  var inp=document.createElement("input"); inp.type="text"; inp.value=arr[i]; inp.setAttribute("data-ed",p); inp.setAttribute("data-i",i);
+  inp.setAttribute("aria-label","Editar"); inp.setAttribute("autocomplete","off");
+  SWAP=true; sp_.replaceWith(inp); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length); SWAP=false;
+  if(inp.scrollWidth>inp.clientWidth) aTextarea(inp);
+}
+function cerrarEdicion(el,guardar){
+  var it=el.closest(".item"), lista=el.closest(".lista"), p=el.getAttribute("data-ed"), i=+el.getAttribute("data-i"), arr=gp(p);
+  if(!it || !arr) return;
+  var val=el.value.replace(/\s+/g," ").trim(), ant=arr[i], borrar=false;
+  if(guardar && arr[i]!=null){ if(!val) borrar=true; else arr[i]=val; }
+  SWAP=true;
+  if(borrar){ arr.splice(i,1); it.remove(); }
+  else { var sp_=document.createElement("span"); sp_.className="t"; sp_.setAttribute("data-act","edit"); sp_.setAttribute("data-p",p); sp_.setAttribute("data-i",i); sp_.tabIndex=0; sp_.title="Tocar para editar"; sp_.textContent=arr[i]; el.replaceWith(sp_); }
+  SWAP=false;
+  listaSync(lista,p);
+  if(guardar && (borrar || arr[i]!==ant)) refresh();
 }
 function render(){
   PEND=false;
@@ -2168,8 +2227,9 @@ function accion(el){
   else if(a==="exTodo"){ exSetTodo(); }
   else if(a==="sint"){ if(F.sint[v]) delete F.sint[v]; else F.sint[v]={n:"",u:"días",tm:"",urf:"",urfh:""}; }
   else if(a==="ls"){ var arr=gp(p)||[], i=arr.indexOf(v); if(i>=0) arr.splice(i,1); else arr.push(v); sp(p,arr); }
+  else if(a==="edit"){ editarItem(el); return; }
   else if(a==="rm"){ var ar=gp(p); ar.splice(+el.getAttribute("data-i"),1); }
-  else if(a==="add"){ var inp=$('[data-add="'+p+'"]'); if(inp && inp.value.trim()){ var A=gp(p); A.push(inp.value.trim()); LASTADD=p; } }
+  else if(a==="add"){ var inp=$('[data-add="'+p+'"]'); if(inp && inp.value.trim()){ var A=gp(p); A.push(inp.value.replace(/\s+/g," ").trim()); LASTADD=p; } }
   else if(a==="addDx"){ if(F.dx.indexOf(v)<0){ quitarExcl(F.dx,v,DX_EXCL); F.dx.push(v); } }
   else if(a==="addCond"){ if(F.cond.indexOf(v)<0){ quitarExcl(F.cond,v,COND_EXCL); F.cond.push(v); } }
   else if(a==="vacGrp"){ var gl=vacDeben(edad()).filter(function(x){ return String(x.m)===v; }), tod=gl.every(function(x){ return F.vacFalta.indexOf(x.n)>=0; });
@@ -2225,11 +2285,17 @@ function boot(){
   var form=$("#form");
   form.addEventListener("click",function(ev){ var el=ev.target.closest("[data-act]"); if(el) accion(el); });
   form.addEventListener("input",function(ev){ var el=ev.target; if(el.hasAttribute&&el.hasAttribute("data-med")){ medEvento(el); if(el.tagName==="SELECT"||el.type==="checkbox") render(); else { $$(".medfila").forEach(function(f){ var m=F.meds.filter(function(x){return x.id===f.getAttribute("data-mid");})[0], k=f.querySelector(".kg"); if(m&&k) k.textContent=medTotalKg(m); if(m&&f.contains(el)) medRefActualizar(f); }); refresh(); } return; } var p=el.getAttribute&&el.getAttribute("data-p"); if(!p || el.hasAttribute("data-act")) return; sp(p,el.value); refresh(); });
+  form.addEventListener("input",function(ev){ var c=campoEnLista(ev); if(!c) return;
+    if(c.tagName==="TEXTAREA"){ if(/[\r\n]/.test(c.value)) c.value=c.value.replace(/\s*[\r\n]+\s*/g," "); crecer(c); }
+    else if(c.scrollWidth>c.clientWidth) aTextarea(c); });
+  form.addEventListener("focusout",function(ev){ var c=campoEnLista(ev); if(c && c.hasAttribute("data-ed") && !SWAP) cerrarEdicion(c,true); });
   form.addEventListener("change",function(ev){ var el=ev.target; if(el.hasAttribute&&el.hasAttribute("data-med")) return; if(el.hasAttribute&&el.hasAttribute("data-r")){ if(el.type==="date"){ DATEPEND=true; return; } if(PDOWN) PEND=true; else render(); } });
   form.addEventListener("focusout",function(ev){ if(DATEPEND && ev.target.type==="date"){ DATEPEND=false; if(PDOWN) PEND=true; else render(); } });
   document.addEventListener("pointerdown",function(){ PDOWN=true; },true);
   document.addEventListener("pointerup",function(){ setTimeout(function(){ PDOWN=false; if(PEND) render(); },40); },true);
   form.addEventListener("keydown",function(ev){ if(ev.key==="Enter" && ev.target.hasAttribute("data-conv")){ ev.preventDefault(); var bc=$('[data-act="convNuevo"]'); if(bc) accion(bc); }
+    if(ev.target.hasAttribute && ev.target.hasAttribute("data-ed")){ if(ev.key==="Enter"){ ev.preventDefault(); cerrarEdicion(ev.target,true); } else if(ev.key==="Escape"){ ev.preventDefault(); cerrarEdicion(ev.target,false); } }
+    if(ev.key==="Enter" && ev.target.matches && ev.target.matches(".item .t")){ ev.preventDefault(); editarItem(ev.target); }
     if(ev.key==="Enter" && ev.target.hasAttribute("data-add")){ ev.preventDefault(); var b=$('[data-act="add"][data-p="'+ev.target.getAttribute("data-add")+'"]'); if(b) accion(b); } });
   form.addEventListener("click",function(ev){ var sm=ev.target.closest&&ev.target.closest(".exs>summary"); if(sm){ var d=sm.parentNode; OPEN[d.getAttribute("data-ek")]=!d.open; } },true);
   form.addEventListener("toggle",function(ev){ var d=ev.target; if(d.tagName==="DETAILS" && d.getAttribute("data-k")) OPEN[d.getAttribute("data-k")]=d.open; },true);
